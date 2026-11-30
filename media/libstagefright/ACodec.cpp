@@ -1378,6 +1378,12 @@ status_t ACodec::setupNativeWindowSizeFormatAndUsage(
     }
 
     usage |= kVideoGrallocUsage;
+#ifdef STAGEFRIGHT_LEGACY_GRALLOC_VIDEO_USAGE
+    // A gralloc0 HAL that predates BufferUsage::VIDEO_DECODER rejects the
+    // whole allocation for the unknown bit, so no output buffer can be
+    // dequeued from the native window.
+    usage &= ~static_cast<OMX_U32>(BufferUsage::VIDEO_DECODER);
+#endif
     *finalUsage = usage;
 
     memset(&mLastNativeWindowCrop, 0, sizeof(mLastNativeWindowCrop));

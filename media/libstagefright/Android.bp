@@ -228,11 +228,17 @@ cc_library_shared {
 // during native-window output setup set
 // $(call soong_config_set,stagefright,cant_reallocate_omx_buffers,true) in
 // their board config; ACodec then keeps the component's buffer count when it
-// already covers the window's undequeued buffers.
+// already covers the window's undequeued buffers. Products whose gralloc0 HAL
+// rejects BufferUsage::VIDEO_DECODER set
+// $(call soong_config_set,stagefright,legacy_gralloc_video_usage,true); ACodec
+// then leaves that bit out of the native-window usage.
 cc_defaults {
     name: "stagefright_cant_reallocate_omx_buffers_defaults",
     cflags: select(soong_config_variable("stagefright", "cant_reallocate_omx_buffers"), {
         "true": ["-DBOARD_CANT_REALLOCATE_OMX_BUFFERS"],
+        default: [],
+    }) + select(soong_config_variable("stagefright", "legacy_gralloc_video_usage"), {
+        "true": ["-DSTAGEFRIGHT_LEGACY_GRALLOC_VIDEO_USAGE"],
         default: [],
     }),
 }

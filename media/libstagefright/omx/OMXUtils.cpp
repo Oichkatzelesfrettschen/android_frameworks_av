@@ -292,6 +292,14 @@ bool DescribeDefaultColorFormat(DescribeColorFormat2Params &params) {
         return false;
     }
 
+    // OMX_TI_COLOR_FormatYUV420PackedSemiPlanar names the linear NV12 layout of the TI
+    // DOMX ByteBuffer ports. On native buffers the TI components use the gralloc format
+    // HAL_NV12_PADDED_PIXEL_FORMAT instead, so the OMX value describes nothing there.
+    if (fmt == (OMX_COLOR_FORMATTYPE)OMX_TI_COLOR_FormatYUV420PackedSemiPlanar &&
+            params.bUsingNativeBuffers) {
+        return false;
+    }
+
     // TEMPORARY FIX for some vendors that advertise sliceHeight as 0
     if (params.nStride != 0 && params.nSliceHeight == 0) {
         ALOGW("using sliceHeight=%u instead of what codec advertised (=0)",

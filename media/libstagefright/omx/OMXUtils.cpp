@@ -283,11 +283,20 @@ bool DescribeDefaultColorFormat(DescribeColorFormat2Params &params) {
         fmt != OMX_COLOR_FormatYUV420PackedPlanar &&
         fmt != OMX_COLOR_FormatYUV420SemiPlanar &&
         fmt != OMX_COLOR_FormatYUV420PackedSemiPlanar &&
+        fmt != (OMX_COLOR_FORMATTYPE)OMX_TI_COLOR_FormatYUV420PackedSemiPlanar &&
         fmt != (OMX_COLOR_FORMATTYPE)HAL_PIXEL_FORMAT_YV12) {
         ALOGW("do not know color format 0x%x = %d", fmt, fmt);
         if (fmt == OMX_COLOR_FormatYUV420Planar16) {
             ALOGW("Cannot describe color format OMX_COLOR_FormatYUV420Planar16");
         }
+        return false;
+    }
+
+    // OMX_TI_COLOR_FormatYUV420PackedSemiPlanar names the linear NV12 layout of the TI
+    // DOMX ByteBuffer ports. On native buffers the TI components use the gralloc format
+    // HAL_NV12_PADDED_PIXEL_FORMAT instead, so the OMX value describes nothing there.
+    if (fmt == (OMX_COLOR_FORMATTYPE)OMX_TI_COLOR_FormatYUV420PackedSemiPlanar &&
+            params.bUsingNativeBuffers) {
         return false;
     }
 
@@ -363,6 +372,7 @@ bool DescribeDefaultColorFormat(DescribeColorFormat2Params &params) {
         case OMX_COLOR_FormatYUV420SemiPlanar:
             // FIXME: NV21 for sw-encoder, NV12 for decoder and hw-encoder
         case OMX_COLOR_FormatYUV420PackedSemiPlanar:
+        case (OMX_COLOR_FORMATTYPE)OMX_TI_COLOR_FormatYUV420PackedSemiPlanar:
             // NV12
             image.mPlane[image.U].mOffset = params.nStride * params.nSliceHeight;
             image.mPlane[image.U].mColInc = 2;
